@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日本史探究 小テスト 01</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap');
+        body {
+            font-family: 'Noto+Sans+JP', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .quiz-container {
+            max-width: 600px;
+            margin: 2rem auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover {
+            transform: translateY(-2px);
+            background-color: #ebf5ff;
+        }
+        .correct {
+            background-color: #10b981 !important;
+            color: white !important;
+        }
+        .incorrect {
+            background-color: #ef4444 !important;
+            color: white !important;
+        }
+        #progress-bar {
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body class="p-4">
+
+    <div class="quiz-container">
+        <!-- Header -->
+        <div class="mb-6 border-b pb-4">
+            <h1 class="text-2xl font-bold text-gray-800">日本史探究 小テスト</h1>
+            <p class="text-sm text-gray-500">01 旧石器時代・縄文時代</p>
+        </div>
+
+        <!-- Progress -->
+        <div class="mb-4">
+            <div class="flex justify-between text-xs mb-1">
+                <span id="question-number">Question 1/15</span>
+                <span id="score">正解数: 0</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+                <div id="progress-bar" class="bg-blue-500 h-2 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Quiz Area -->
+        <div id="quiz-area">
+            <div id="question-text" class="text-lg font-bold mb-6 text-gray-700 leading-relaxed">
+                Loading...
+            </div>
+            <div id="options-container" class="space-y-3">
+                <!-- Options will be injected here -->
+            </div>
+        </div>
+
+        <!-- Result Area -->
+        <div id="result-area" class="hidden text-center py-8">
+            <h2 class="text-3xl font-bold mb-4 text-blue-600">お疲れ様でした！</h2>
+            <p id="final-score" class="text-xl mb-6 text-gray-700"></p>
+            <button onclick="location.reload()" class="bg-blue-600 text-white px-8 py-3 rounded-full font-bold hover:bg-blue-700 transition">
+                もう一度挑戦する
+            </button>
+        </div>
+
+        <!-- Feedback (Message Box) -->
+        <div id="feedback-box" class="hidden mt-6 p-4 rounded-lg text-center font-bold"></div>
+    </div>
+
+    <!-- Audio elements -->
+    <!-- Base64 sounds for portability -->
+    <audio id="sound-correct" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3"></audio>
+    <audio id="sound-incorrect" src="https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3"></audio>
+
+    <script>
+        const quizData = [
+            {
+                q: "旧石器時代は、地質学的には何時代と呼ばれますか？",
+                o: ["更新世", "完新世", "中生代", "古生代"],
+                a: 0
+            },
+            {
+                q: "旧石器時代の別名は「（　）時代」とも呼ばれ、氷期と間氷期を繰り返していました。何が入りますか？",
+                o: ["石器", "氷河", "温暖", "火山"],
+                a: 1
+            },
+            {
+                q: "沖縄県で発見された、ほぼ完璧な形で残っている新人段階の化石人骨は何ですか？",
+                o: ["明石人", "浜北人", "港川人", "山下町洞人"],
+                a: 2
+            },
+            {
+                q: "1940年代後半、相沢忠洋によって関東ローム層から石器が発見された群馬県の遺跡は？",
+                o: ["三内丸山遺跡", "板付遺跡", "岩宿遺跡", "菜畑遺跡"],
+                a: 2
+            },
+            {
+                q: "旧石器時代に使用されていた、打ち欠いて作られた石器を何と呼びますか？",
+                o: ["磨製石器", "打製石器", "骨角器", "青銅器"],
+                a: 1
+            },
+            {
+                q: "旧石器時代の終わり頃に登場した、木や骨の柄に埋め込んで使う小さな石器を何といいますか？",
+                o: ["尖頭器", "ナイフ型石器", "細石器", "握槌"],
+                a: 2
+            },
+            {
+                q: "縄文時代は地質学的には何にあたりますか？",
+                o: ["更新世", "完新世", "氷河時代", "白亜紀"],
+                a: 1
+            },
+            {
+                q: "アメリカ人生物学者モースが1877年に発見した、東京都にある有名な遺跡は？",
+                o: ["大森貝塚", "加曽利貝塚", "夏島貝塚", "亀ヶ岡遺跡"],
+                a: 0
+            },
+            {
+                q: "縄文時代に気候が温暖化したことで発達した、中小型動物を仕留めるための武器は？",
+                o: ["石槍", "落とし穴", "弓矢", "投げ縄"],
+                a: 2
+            },
+            {
+                q: "縄文時代に使用された、表面を磨いて作られた石器を何といいますか？",
+                o: ["打製石器", "磨製石器", "金石併用器", "鉄器"],
+                a: 1
+            },
+            {
+                q: "青森県にある、巨大な集落跡として知られる縄文時代の遺跡は？",
+                o: ["亀ヶ岡遺跡", "三内丸山遺跡", "大湯遺跡", "尖石遺跡"],
+                a: 1
+            },
+            {
+                q: "佐賀県菜畑遺跡や福岡県板付遺跡から発見された、縄文時代晩期の痕跡は何ですか？",
+                o: ["巨大墓地", "鉄器工房", "水田", "神殿"],
+                a: 2
+            },
+            {
+                q: "縄文人が交易で手に入れていた、北海道十勝や長野県和田峠が産地の石材は？",
+                o: ["ひすい", "黒曜石", "サヌカイト", "水晶"],
+                a: 1
+            },
+            {
+                q: "あらゆる自然物に霊魂が宿っているという縄文人の信仰を何といいますか？",
+                o: ["アニミズム", "仏教", "神道", "キリスト教"],
+                a: 0
+            },
+            {
+                q: "縄文時代の風習で、死者の四肢を折り曲げて埋葬する方法を何といいますか？",
+                o: ["土葬", "火葬", "屈葬", "伸展葬"],
+                a: 2
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let canAnswer = true;
+
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const questionNumberText = document.getElementById('question-number');
+        const scoreText = document.getElementById('score');
+        const progressBar = document.getElementById('progress-bar');
+        const feedbackBox = document.getElementById('feedback-box');
+        const soundCorrect = document.getElementById('sound-correct');
+        const soundIncorrect = document.getElementById('sound-incorrect');
+
+        function loadQuestion() {
+            const data = quizData[currentQuestion];
+            questionText.innerText = data.q;
+            optionsContainer.innerHTML = '';
+            feedbackBox.classList.add('hidden');
+            canAnswer = true;
+
+            data.o.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.innerText = option;
+                button.className = 'option-btn w-full text-left p-4 border-2 border-gray-200 rounded-xl font-medium text-gray-700 hover:border-blue-400 focus:outline-none';
+                button.onclick = () => selectOption(index);
+                optionsContainer.appendChild(button);
+            });
+
+            questionNumberText.innerText = `Question ${currentQuestion + 1}/${quizData.length}`;
+            progressBar.style.width = `${(currentQuestion / quizData.length) * 100}%`;
+        }
+
+        function selectOption(index) {
+            if (!canAnswer) return;
+            canAnswer = false;
+
+            const correctIndex = quizData[currentQuestion].a;
+            const buttons = optionsContainer.getElementsByTagName('button');
+
+            if (index === correctIndex) {
+                buttons[index].classList.add('correct');
+                score++;
+                scoreText.innerText = `正解数: ${score}`;
+                showFeedback("正解！ すばらしい！", "bg-green-100 text-green-700");
+                soundCorrect.play().catch(e => console.log("Audio play failed"));
+            } else {
+                buttons[index].classList.add('incorrect');
+                buttons[correctIndex].classList.add('correct');
+                showFeedback(`残念！ 正解は「${quizData[currentQuestion].o[correctIndex]}」でした。`, "bg-red-100 text-red-700");
+                soundIncorrect.play().catch(e => console.log("Audio play failed"));
+            }
+
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < quizData.length) {
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            }, 1800);
+        }
+
+        function showFeedback(text, classes) {
+            feedbackBox.innerText = text;
+            feedbackBox.className = `mt-6 p-4 rounded-lg text-center font-bold ${classes}`;
+            feedbackBox.classList.remove('hidden');
+        }
+
+        function showResults() {
+            document.getElementById('quiz-area').classList.add('hidden');
+            progressBar.style.width = "100%";
+            const resultArea = document.getElementById('result-area');
+            resultArea.classList.remove('hidden');
+            
+            const percentage = Math.round((score / quizData.length) * 100);
+            let message = "";
+            if (percentage === 100) message = "完璧です！日本史マスターへの第一歩！";
+            else if (percentage >= 80) message = "すごい！よく勉強していますね！";
+            else if (percentage >= 60) message = "合格点！さらに上を目指そう！";
+            else message = "もう一度プリントを復習してみよう！";
+
+            document.getElementById('final-score').innerHTML = `
+                <span class="text-5xl font-bold block mb-2">${score} / ${quizData.length}</span>
+                <span class="text-gray-600">${message}</span>
+            `;
+        }
+
+        // Start
+        loadQuestion();
+    </script>
+</body>
+</html>
